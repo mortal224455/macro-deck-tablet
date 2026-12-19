@@ -4,7 +4,10 @@ param([int]$Account = 0)
 #   -Account N        : %LOCALAPPDATA%\ClaudeProfiles\Account N 프로필 토글
 #       - 해당 계정이 실행 중이면 종료
 #       - 아니면 다른 Claude 를 모두 종료하고 해당 계정으로 실행한 뒤 창을 앞으로 가져옴
-# 전제: %LOCALAPPDATA%\ClaudeProfiles\settings.json 의 InstallCache.Exe 에 Claude 실행 파일 경로가 있어야 함 (Account N 용)
+# 전제(Account N 용): Claude Profile Switcher (MIT) 로 계정을 추가해 둘 것
+#   - %LOCALAPPDATA%\ClaudeProfiles\Account N 프로필 폴더
+#   - %LOCALAPPDATA%\ClaudeProfiles\settings.json 의 InstallCache.Exe (Claude 실행 파일 경로)
+#   배포처로 보이는 저장소: https://github.com/Piwqust/claude-switcher/releases
 
 function Front([bool]$wantAcc, [string]$pat) {
   Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public static class FW{[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool ShowWindowAsync(IntPtr h,int c);[DllImport("user32.dll")]public static extern bool IsIconic(IntPtr h);[DllImport("user32.dll")]public static extern void keybd_event(byte k,byte s,uint f,UIntPtr e);}' -ErrorAction SilentlyContinue

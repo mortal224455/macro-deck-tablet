@@ -15,7 +15,7 @@ Macro Deck 에서 각 버튼에 넣는 동작과 설정입니다. `<...>` 로 �
 
 ## Claude 계정 전환 키
 
-`scripts/claude-switch.ps1` 을 `%LOCALAPPDATA%\MacroDeckTablet\` 에 복사한 뒤, 키마다 "명령 실행"(PowerShell, 타임아웃 60초, 창 숨김)에 아래를 넣습니다.
+먼저 **Claude Profile Switcher** 로 계정을 추가해 두세요(README 의 "필수 프로그램" 참고). 그다음 `scripts/claude-switch.ps1` 을 `%LOCALAPPDATA%\MacroDeckTablet\` 에 복사한 뒤, 키마다 "명령 실행"(PowerShell, 타임아웃 60초, 창 숨김)에 아래를 넣습니다.
 
 ```powershell
 & (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\claude-switch.ps1') -Account 0   # 기본 프로필
