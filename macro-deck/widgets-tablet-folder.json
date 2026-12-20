@@ -1,0 +1,369 @@
+{
+  "schema": "macro-deck-widgets-reference/1",
+  "note": "참고용 내보내기(reference export)입니다. Macro Deck 이 만든 원본 JSON 을 읽기 쉽게 단순화했고 (블록 id/blockType/UI 메타데이터 제거), 긴 PowerShell 은 commandFile 로 분리했습니다. commandFile 은 %LOCALAPPDATA%\\MacroDeckTablet\\ 에 복사되는 scripts/ 의 파일 이름입니다 (install.ps1 참고). 개인 정보는 <PLACEHOLDER> 로 바꿨습니다.",
+  "folder": "태블릿 (밝기 조절 폴더, 8열 x 5행)",
+  "placeholders": {
+    "<ADB_SERIAL>": "태블릿 ADB 시리얼 (adb devices). install.ps1 이 자동으로 치환합니다",
+    "<DEVICE_NAME>": "태블릿 표시 이름",
+    "<DEVICE_SLUG>": "Companion 앱이 만드는 변수 이름 속 기기 식별 문자열 (예: samsung_sm_t385l_xxxx)",
+    "<ADB_DEVICE_ID>": "배터리 위젯이 가리키는 ADB 기기 id",
+    "<DECK_DEVICE_ID>": "Macro Deck 클라이언트 기기 id",
+    "<HOME_FOLDER_ID>": "홈 폴더 id",
+    "<IMAP_INSTANCE_ID>": "메일(IMAP) 연동 인스턴스 id",
+    "<WEATHER_INSTANCE_ID>": "날씨 연동 인스턴스 id"
+  },
+  "widgets": [
+    {
+      "key": "brightness-minus",
+      "type": "ActionButton",
+      "positionX": 0,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "set-variable",
+                "integrationId": "app.macro-deck.variables",
+                "parameters": [
+                  {
+                    "name": "variable",
+                    "value": "tablet_brightness"
+                  },
+                  {
+                    "name": "operation",
+                    "value": "add"
+                  },
+                  {
+                    "name": "value",
+                    "value": "-5"
+                  }
+                ]
+              },
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "명령 실행",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "commandFile",
+                    "value": "set-tablet-brightness.ps1"
+                  },
+                  {
+                    "name": "args",
+                    "value": "-Serial <ADB_SERIAL> -Percent {{ vars.tablet_brightness }}"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 15
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 20,
+        "label": "밝기 −",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "backgroundColor": "#2196f3",
+        "labelColor": "#ffffff"
+      }
+    },
+    {
+      "key": "brightness-display",
+      "type": "ActionButton",
+      "positionX": 1,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "set-variable",
+                "integrationId": "app.macro-deck.variables",
+                "parameters": [
+                  {
+                    "name": "variable",
+                    "value": "tablet_brightness"
+                  },
+                  {
+                    "name": "operation",
+                    "value": "set"
+                  },
+                  {
+                    "name": "value",
+                    "value": "50"
+                  }
+                ]
+              },
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "명령 실행",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "commandFile",
+                    "value": "set-tablet-brightness.ps1"
+                  },
+                  {
+                    "name": "args",
+                    "value": "-Serial <ADB_SERIAL> -Percent {{ vars.tablet_brightness }}"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 15
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 16,
+        "label": "태블릿 밝기\n{{ vars.tablet_brightness }}%",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "backgroundColor": "#f5f5f5",
+        "labelColor": "#1f2937"
+      }
+    },
+    {
+      "key": "brightness-plus",
+      "type": "ActionButton",
+      "positionX": 2,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "set-variable",
+                "integrationId": "app.macro-deck.variables",
+                "parameters": [
+                  {
+                    "name": "variable",
+                    "value": "tablet_brightness"
+                  },
+                  {
+                    "name": "operation",
+                    "value": "add"
+                  },
+                  {
+                    "name": "value",
+                    "value": "5"
+                  }
+                ]
+              },
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "명령 실행",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "commandFile",
+                    "value": "set-tablet-brightness.ps1"
+                  },
+                  {
+                    "name": "args",
+                    "value": "-Serial <ADB_SERIAL> -Percent {{ vars.tablet_brightness }}"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 15
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 20,
+        "label": "밝기 +",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "backgroundColor": "#2196f3",
+        "labelColor": "#ffffff"
+      }
+    },
+    {
+      "key": "back-home",
+      "type": "ActionButton",
+      "positionX": 0,
+      "positionY": 4,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "change-folder",
+                "integrationId": "app.macro-deck.deck",
+                "label": "폴더 변경 대상",
+                "parameters": [
+                  {
+                    "name": "folderId",
+                    "value": "<HOME_FOLDER_ID>"
+                  },
+                  {
+                    "name": "deviceId",
+                    "value": "<DECK_DEVICE_ID>"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 14,
+        "label": "홈으로",
+        "labelShadow": true,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false
+      }
+    }
+  ]
+}

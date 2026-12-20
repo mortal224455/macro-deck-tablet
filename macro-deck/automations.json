@@ -1,0 +1,762 @@
+{
+  "schema": "macro-deck-automations-reference/1",
+  "note": "참고용 내보내기(reference export)입니다. Macro Deck 이 만든 원본 JSON 을 읽기 쉽게 단순화했고 (블록 id/blockType/UI 메타데이터 제거), 긴 PowerShell 은 commandFile 로 분리했습니다. commandFile 은 %LOCALAPPDATA%\\MacroDeckTablet\\ 에 복사되는 scripts/ 의 파일 이름입니다 (install.ps1 참고). 개인 정보는 <PLACEHOLDER> 로 바꿨습니다.",
+  "placeholders": {
+    "<ADB_SERIAL>": "태블릿 ADB 시리얼 (adb devices). install.ps1 이 자동으로 치환합니다",
+    "<DEVICE_NAME>": "태블릿 표시 이름",
+    "<DEVICE_SLUG>": "Companion 앱이 만드는 변수 이름 속 기기 식별 문자열 (예: samsung_sm_t385l_xxxx)",
+    "<ADB_DEVICE_ID>": "배터리 위젯이 가리키는 ADB 기기 id",
+    "<DECK_DEVICE_ID>": "Macro Deck 클라이언트 기기 id",
+    "<HOME_FOLDER_ID>": "홈 폴더 id",
+    "<IMAP_INSTANCE_ID>": "메일(IMAP) 연동 인스턴스 id",
+    "<WEATHER_INSTANCE_ID>": "날씨 연동 인스턴스 id"
+  },
+  "automations": [
+    {
+      "name": "구글 캘린더 일정 갱신 (15분마다)",
+      "description": "구글 캘린더 비공개 iCal 에서 5일치 일정을 가져와 변수 gcal_agenda 를 갱신",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "time",
+            "eventId": "cron",
+            "parameters": [
+              {
+                "name": "expression",
+                "value": "*/15 * * * *"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "run-command",
+              "integrationId": "app.macro-deck.system",
+              "label": "일정 갱신",
+              "parameters": [
+                {
+                  "name": "shell",
+                  "value": "powershell"
+                },
+                {
+                  "name": "command",
+                  "value": "& ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\gcal_agenda.ps1'))))"
+                },
+                {
+                  "name": "showWindow",
+                  "value": false
+                },
+                {
+                  "name": "timeout",
+                  "value": 90
+                },
+                {
+                  "name": "outputVariable",
+                  "value": "gcal_agenda"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "다운로드 속도 MB 변환",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "download_speed_throughput"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "net_speed_down_mb"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{{ vars.download_speed_throughput | divided_by: 1048576.0 | round: 2 }}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "업로드 속도 MB 변환",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "upload_speed_throughput"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "net_speed_up_mb"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{{ vars.upload_speed_throughput | divided_by: 1048576.0 | round: 2 }}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "메모리 사용 TOP5 (15초마다)",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "time",
+            "eventId": "interval",
+            "parameters": [
+              {
+                "name": "every",
+                "value": 15
+              },
+              {
+                "name": "unit",
+                "value": "seconds"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "run-command",
+              "integrationId": "app.macro-deck.system",
+              "label": "명령 실행",
+              "parameters": [
+                {
+                  "name": "shell",
+                  "value": "powershell"
+                },
+                {
+                  "name": "commandFile",
+                  "value": "mem-top5.ps1"
+                },
+                {
+                  "name": "showWindow",
+                  "value": false
+                },
+                {
+                  "name": "outputVariable",
+                  "value": "mem_top5"
+                },
+                {
+                  "name": "timeout",
+                  "value": 20
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "이번 달 인터넷 사용량",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "time",
+            "eventId": "interval",
+            "parameters": [
+              {
+                "name": "every",
+                "value": 1
+              },
+              {
+                "name": "unit",
+                "value": "minutes"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "run-command",
+              "integrationId": "app.macro-deck.system",
+              "label": "명령 실행",
+              "parameters": [
+                {
+                  "name": "shell",
+                  "value": "powershell"
+                },
+                {
+                  "name": "commandFile",
+                  "value": "net-month-usage.ps1"
+                },
+                {
+                  "name": "args",
+                  "value": "-Direction up"
+                },
+                {
+                  "name": "showWindow",
+                  "value": false
+                },
+                {
+                  "name": "outputVariable",
+                  "value": "net_month_up"
+                },
+                {
+                  "name": "timeout",
+                  "value": 30
+                }
+              ]
+            },
+            {
+              "actionId": "run-command",
+              "integrationId": "app.macro-deck.system",
+              "label": "명령 실행",
+              "parameters": [
+                {
+                  "name": "shell",
+                  "value": "powershell"
+                },
+                {
+                  "name": "commandFile",
+                  "value": "net-month-usage.ps1"
+                },
+                {
+                  "name": "args",
+                  "value": "-Direction down"
+                },
+                {
+                  "name": "showWindow",
+                  "value": false
+                },
+                {
+                  "name": "outputVariable",
+                  "value": "net_month_down"
+                },
+                {
+                  "name": "timeout",
+                  "value": 30
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "배터리에 따른 태블릿 밝기",
+      "description": "50%이상 50 / 30~50 45 / 15~30 30 / 15미만 15",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "adb_device_battery_level"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "tablet_brightness"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{% if vars.adb_device_battery_level >= 50 %}50{% elsif vars.adb_device_battery_level >= 30 %}45{% elsif vars.adb_device_battery_level >= 15 %}30{% else %}15{% endif %}"
+                }
+              ]
+            },
+            {
+              "actionId": "run-command",
+              "integrationId": "app.macro-deck.system",
+              "label": "명령 실행",
+              "parameters": [
+                {
+                  "name": "shell",
+                  "value": "powershell"
+                },
+                {
+                  "name": "commandFile",
+                  "value": "set-tablet-brightness.ps1"
+                },
+                {
+                  "name": "args",
+                  "value": "-Serial <ADB_SERIAL> -Percent {{ vars.tablet_brightness }}"
+                },
+                {
+                  "name": "showWindow",
+                  "value": false
+                },
+                {
+                  "name": "timeout",
+                  "value": 15
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "태블릿 끄기 (Macro Deck 종료)",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "server-stopped",
+            "parameters": []
+          },
+          "children": [
+            {
+              "actionId": "sleep",
+              "integrationId": "app.macro-deck.adb",
+              "parameters": [
+                {
+                  "name": "device",
+                  "value": "<ADB_SERIAL>"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "태블릿 켜기 (PC 시작·재연결)",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "server-started",
+            "parameters": []
+          },
+          "children": [
+            {
+              "actionId": "wake",
+              "integrationId": "app.macro-deck.adb",
+              "parameters": [
+                {
+                  "name": "device",
+                  "value": "<ADB_SERIAL>"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "event": {
+            "providerId": "app.macro-deck.adb",
+            "eventId": "device-online",
+            "parameters": []
+          },
+          "children": [
+            {
+              "actionId": "wake",
+              "integrationId": "app.macro-deck.adb",
+              "parameters": [
+                {
+                  "name": "device",
+                  "value": "<ADB_SERIAL>"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "태블릿끄기",
+      "description": "충전이 끊기면 태블릿 화면 끄기",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "com.pyflat.device-battery-info",
+            "eventId": "charging-stopped",
+            "parameters": []
+          },
+          "children": [
+            {
+              "actionId": "sleep",
+              "integrationId": "app.macro-deck.adb",
+              "parameters": [
+                {
+                  "name": "device",
+                  "value": "<ADB_SERIAL>"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CPU E 타워",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "cpu_e_avg"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "cpu_e_tower"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{% if vars.cpu_e_avg >= 70 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_e_avg >= 45 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_e_avg >= 30 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_e_avg >= 20 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_e_avg >= 12 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_e_avg >= 7 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_e_avg >= 3 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_e_avg >= 1 %}██████{% else %}　　　　　　{% endif %}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CPU P 타워",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "cpu_p_avg"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "cpu_p_tower"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{% if vars.cpu_p_avg >= 70 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_p_avg >= 45 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_p_avg >= 30 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_p_avg >= 20 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_p_avg >= 12 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_p_avg >= 7 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_p_avg >= 3 %}██████{% else %}　　　　　　{% endif %}\n{% if vars.cpu_p_avg >= 1 %}██████{% else %}　　　　　　{% endif %}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CPU P/E 코어 평균·활성",
+      "description": "i7-14700 기준(P코어 8개=16스레드, E코어 12개). 다른 CPU 는 코어 변수 이름/개수를 맞춰야 합니다",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "cpu_total_load"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "cpu_p_avg"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{{ vars.cpu_core__1_thread__1_load | plus: vars.cpu_core__1_thread__2_load | plus: vars.cpu_core__2_thread__1_load | plus: vars.cpu_core__2_thread__2_load | plus: vars.cpu_core__3_thread__1_load | plus: vars.cpu_core__3_thread__2_load | plus: vars.cpu_core__4_thread__1_load | plus: vars.cpu_core__4_thread__2_load | plus: vars.cpu_core__5_thread__1_load | plus: vars.cpu_core__5_thread__2_load | plus: vars.cpu_core__6_thread__1_load | plus: vars.cpu_core__6_thread__2_load | plus: vars.cpu_core__7_thread__1_load | plus: vars.cpu_core__7_thread__2_load | plus: vars.cpu_core__8_thread__1_load | plus: vars.cpu_core__8_thread__2_load | divided_by: 16.0 | round: 1 }}"
+                }
+              ]
+            },
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "cpu_e_avg"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{{ vars.cpu_core__9_load | plus: vars.cpu_core__10_load | plus: vars.cpu_core__11_load | plus: vars.cpu_core__12_load | plus: vars.cpu_core__13_load | plus: vars.cpu_core__14_load | plus: vars.cpu_core__15_load | plus: vars.cpu_core__16_load | plus: vars.cpu_core__17_load | plus: vars.cpu_core__18_load | plus: vars.cpu_core__19_load | plus: vars.cpu_core__20_load | divided_by: 12.0 | round: 1 }}"
+                }
+              ]
+            },
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "cpu_p_active"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{% assign n = 0 %}{% if vars.cpu_core__1_thread__1_load >= 10 or vars.cpu_core__1_thread__2_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__2_thread__1_load >= 10 or vars.cpu_core__2_thread__2_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__3_thread__1_load >= 10 or vars.cpu_core__3_thread__2_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__4_thread__1_load >= 10 or vars.cpu_core__4_thread__2_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__5_thread__1_load >= 10 or vars.cpu_core__5_thread__2_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__6_thread__1_load >= 10 or vars.cpu_core__6_thread__2_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__7_thread__1_load >= 10 or vars.cpu_core__7_thread__2_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__8_thread__1_load >= 10 or vars.cpu_core__8_thread__2_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{{ n }}/8"
+                }
+              ]
+            },
+            {
+              "actionId": "set-variable",
+              "integrationId": "app.macro-deck.variables",
+              "parameters": [
+                {
+                  "name": "variable",
+                  "value": "cpu_e_active"
+                },
+                {
+                  "name": "operation",
+                  "value": "set"
+                },
+                {
+                  "name": "value",
+                  "value": "{% assign n = 0 %}{% if vars.cpu_core__9_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__10_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__11_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__12_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__13_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__14_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__15_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__16_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__17_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__18_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__19_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{% if vars.cpu_core__20_load >= 10 %}{% assign n = n | plus: 1 %}{% endif %}{{ n }}/12"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PC 사용 감지 (30초마다)",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "time",
+            "eventId": "interval",
+            "parameters": [
+              {
+                "name": "every",
+                "value": 30
+              },
+              {
+                "name": "unit",
+                "value": "seconds"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "run-command",
+              "integrationId": "app.macro-deck.system",
+              "label": "명령 실행",
+              "parameters": [
+                {
+                  "name": "shell",
+                  "value": "powershell"
+                },
+                {
+                  "name": "commandFile",
+                  "value": "detect-pc-usage.ps1"
+                },
+                {
+                  "name": "args",
+                  "value": "-Serial <ADB_SERIAL> -Brightness {{ vars.tablet_brightness }}"
+                },
+                {
+                  "name": "showWindow",
+                  "value": false
+                },
+                {
+                  "name": "outputVariable",
+                  "value": "pc_tablet_cmd"
+                },
+                {
+                  "name": "timeout",
+                  "value": 25
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PC 사용 중 태블릿 켜짐 유지",
+      "description": "",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "pc_tablet_cmd"
+              },
+              {
+                "name": "value",
+                "value": "wake-0"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "wake",
+              "integrationId": "app.macro-deck.adb",
+              "parameters": [
+                {
+                  "name": "device",
+                  "value": "<ADB_SERIAL>"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "pc_tablet_cmd"
+              },
+              {
+                "name": "value",
+                "value": "wake-1"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "wake",
+              "integrationId": "app.macro-deck.adb",
+              "parameters": [
+                {
+                  "name": "device",
+                  "value": "<ADB_SERIAL>"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "event": {
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "pc_tablet_cmd"
+              },
+              {
+                "name": "value",
+                "value": "idle"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "sleep",
+              "integrationId": "app.macro-deck.adb",
+              "parameters": [
+                {
+                  "name": "device",
+                  "value": "<ADB_SERIAL>"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

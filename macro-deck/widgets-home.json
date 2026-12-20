@@ -1,0 +1,1425 @@
+{
+  "schema": "macro-deck-widgets-reference/1",
+  "note": "참고용 내보내기(reference export)입니다. Macro Deck 이 만든 원본 JSON 을 읽기 쉽게 단순화했고 (블록 id/blockType/UI 메타데이터 제거), 긴 PowerShell 은 commandFile 로 분리했습니다. commandFile 은 %LOCALAPPDATA%\\MacroDeckTablet\\ 에 복사되는 scripts/ 의 파일 이름입니다 (install.ps1 참고). 개인 정보는 <PLACEHOLDER> 로 바꿨습니다.",
+  "folder": "Home (8열 x 5행)",
+  "placeholders": {
+    "<ADB_SERIAL>": "태블릿 ADB 시리얼 (adb devices). install.ps1 이 자동으로 치환합니다",
+    "<DEVICE_NAME>": "태블릿 표시 이름",
+    "<DEVICE_SLUG>": "Companion 앱이 만드는 변수 이름 속 기기 식별 문자열 (예: samsung_sm_t385l_xxxx)",
+    "<ADB_DEVICE_ID>": "배터리 위젯이 가리키는 ADB 기기 id",
+    "<DECK_DEVICE_ID>": "Macro Deck 클라이언트 기기 id",
+    "<HOME_FOLDER_ID>": "홈 폴더 id",
+    "<IMAP_INSTANCE_ID>": "메일(IMAP) 연동 인스턴스 id",
+    "<WEATHER_INSTANCE_ID>": "날씨 연동 인스턴스 id"
+  },
+  "widgets": [
+    {
+      "key": "volume-slider",
+      "type": "Slider",
+      "positionX": 7,
+      "positionY": 2,
+      "width": 1,
+      "height": 2,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "customStep": true,
+        "flows": [],
+        "interaction": "absolute",
+        "label": "볼륨",
+        "orientation": "vertical",
+        "showLabel": true,
+        "showValue": true,
+        "thresholdsEnabled": false,
+        "valueVariable": "system_volume_percent",
+        "step": 5
+      }
+    },
+    {
+      "key": "mute-toggle",
+      "type": "ActionButton",
+      "positionX": 7,
+      "positionY": 4,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "activeStateId": "unmuted",
+        "border": {
+          "style": "off"
+        },
+        "cycleStatesOnPress": true,
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "mute-volume",
+                "integrationId": "app.macro-deck.system",
+                "label": "음소거 / 음소거 해제",
+                "parameters": [
+                  {
+                    "name": "device",
+                    "value": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 14,
+        "label": "",
+        "labelShadow": true,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": true,
+        "stateProvider": {
+          "actionId": "mute-volume",
+          "integrationId": "app.macro-deck.system"
+        },
+        "states": [
+          {
+            "id": "unmuted",
+            "label": "음소거 해제됨",
+            "appearance": {
+              "backgroundColor": "#2f855a",
+              "label": "음소거 해제됨"
+            }
+          },
+          {
+            "id": "muted",
+            "label": "음소거됨",
+            "appearance": {
+              "backgroundColor": "#c53030",
+              "label": "음소거됨"
+            }
+          },
+          {
+            "id": "unavailable",
+            "label": "사용할 수 없음",
+            "appearance": {
+              "backgroundColor": "#4a5568",
+              "label": "사용할 수 없음",
+              "labelColor": "#cbd5e0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "ram-used-graph",
+      "type": "HistoryGraph",
+      "positionX": 2,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "title": "RAM used",
+        "subtitle": "{{ vars.system_ram_used_gb }}",
+        "showSubtitle": true,
+        "unit": "%",
+        "maxValue": 16,
+        "minValue": 0,
+        "flows": [],
+        "border": {
+          "style": "off"
+        },
+        "thresholdsEnabled": false,
+        "valueVariable": "system_ram_used_gb"
+      }
+    },
+    {
+      "key": "tablet-battery",
+      "type": "Battery",
+      "positionX": 0,
+      "positionY": 4,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "mode": "one",
+        "style": "ring",
+        "showPercentage": true,
+        "showName": true,
+        "showChargingBadge": true,
+        "colorMode": "level",
+        "chargingColor": true,
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "next-folder",
+                "integrationId": "app.macro-deck.deck",
+                "label": "다음 폴더",
+                "parameters": [
+                  {
+                    "name": "order",
+                    "value": "folder-order"
+                  },
+                  {
+                    "name": "wrap",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "device": {
+          "id": "<ADB_DEVICE_ID>",
+          "name": "<DEVICE_NAME>",
+          "kind": "tablet"
+        }
+      }
+    },
+    {
+      "key": "clock",
+      "type": "Clock",
+      "positionX": 7,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "style": "digital",
+        "showSeconds": true,
+        "showDate": true,
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": []
+          },
+          {
+            "triggerType": "onLongPress",
+            "children": [
+              {
+                "actionId": "open-folder",
+                "integrationId": "app.macro-deck.system",
+                "label": "폴더 열기",
+                "parameters": [
+                  {
+                    "name": "path",
+                    "value": "%USERPROFILE%\\Documents"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "timeZone": "",
+        "showLabel": false,
+        "label": "",
+        "border": {
+          "style": "off"
+        },
+        "hourCycle": "auto",
+        "dateFormat": "default",
+        "datePosition": "below",
+        "leadingZero": true
+      }
+    },
+    {
+      "key": "ssd-read",
+      "type": "Gauges",
+      "positionX": 5,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [],
+        "style": "ring",
+        "title": "SSD read",
+        "gauges": [
+          {
+            "color": "#ef4444",
+            "icon": {
+              "reference": "d6e01830-76b0-5f09-89fb-7684ca98d8ef",
+              "type": "icon-pack"
+            },
+            "iconColor": "#ef4444",
+            "max": 50000,
+            "variable": "system_disk_0_read_bytes_per_second"
+          }
+        ]
+      }
+    },
+    {
+      "key": "ssd-write",
+      "type": "Gauges",
+      "positionX": 6,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [],
+        "style": "ring",
+        "title": "SSD write",
+        "gauges": [
+          {
+            "icon": {
+              "reference": "d6e01830-76b0-5f09-89fb-7684ca98d8ef",
+              "type": "icon-pack"
+            },
+            "iconColor": "#3b82f6",
+            "max": 500000,
+            "variable": "system_disk_0_write_bytes_per_second"
+          }
+        ]
+      }
+    },
+    {
+      "key": "tablet-ram-graph",
+      "type": "HistoryGraph",
+      "positionX": 1,
+      "positionY": 4,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "title": "RAM",
+        "subtitle": "<DEVICE_NAME>",
+        "showSubtitle": true,
+        "unit": "%",
+        "maxValue": 100,
+        "minValue": 0,
+        "flows": [],
+        "border": {
+          "style": "off"
+        },
+        "thresholdsEnabled": false,
+        "valueVariable": "companion_<DEVICE_SLUG>_memory_used_percent"
+      }
+    },
+    {
+      "key": "weather",
+      "type": "Weather",
+      "positionX": 7,
+      "positionY": 1,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "showIcon": true,
+        "showTemperature": true,
+        "showCondition": true,
+        "showLocation": false,
+        "showForecast": false,
+        "forecastDays": 5,
+        "flows": [],
+        "instanceId": "<WEATHER_INSTANCE_ID>",
+        "border": {
+          "style": "off"
+        },
+        "animateIcon": true,
+        "style": "forecast"
+      }
+    },
+    {
+      "key": "thunderbird",
+      "type": "ActionButton",
+      "positionX": 6,
+      "positionY": 4,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "backgroundColor": "transparent",
+        "border": {
+          "color": "#ef4444",
+          "style": "static"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "open-file",
+                "integrationId": "app.macro-deck.system",
+                "label": "파일 열기",
+                "parameters": [
+                  {
+                    "name": "path",
+                    "value": "C:\\ThunderbirdPortable\\ThunderbirdPortable.exe"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "triggerType": "onLongPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "썬더버드 종료 (길게 누르기)",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "default"
+                  },
+                  {
+                    "name": "command",
+                    "value": "\"C:\\ThunderbirdPortable\\TB_KILL.BAT\""
+                  },
+                  {
+                    "name": "workingDirectory",
+                    "value": "C:\\ThunderbirdPortable"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 30
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 14,
+        "icon": {
+          "reference": "01a276d1-70c3-7f54-88b3-ea01e0294a24",
+          "type": "icon-pack"
+        },
+        "iconDisplay": {
+          "fit": "contain",
+          "offsetX": 0,
+          "offsetY": 0,
+          "opacity": 100,
+          "zoom": 100
+        },
+        "label": "",
+        "labelShadow": true,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false
+      }
+    },
+    {
+      "key": "always-on-top",
+      "type": "ActionButton",
+      "positionX": 3,
+      "positionY": 4,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "always-on-top",
+                "integrationId": "com.keystonedigital.powertoys",
+                "label": "Always On Top",
+                "parameters": [
+                  {
+                    "name": "command",
+                    "value": "AlwaysOnTop"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 14,
+        "label": "",
+        "labelShadow": true,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "icon": {
+          "reference": "01a277b4-82bc-76b3-877b-00565569d9e6",
+          "type": "icon-pack"
+        },
+        "iconDisplay": {
+          "fit": "contain",
+          "offsetX": 0,
+          "offsetY": 0,
+          "opacity": 100,
+          "zoom": 100
+        }
+      }
+    },
+    {
+      "key": "layout-split",
+      "type": "ActionButton",
+      "positionX": 2,
+      "positionY": 3,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "activeStateId": "on",
+        "border": {
+          "style": "off"
+        },
+        "cycleStatesOnPress": false,
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "apply-layout",
+                "integrationId": "com.keystonedigital.powertoys",
+                "label": "레이아웃 적용",
+                "parameters": [
+                  {
+                    "name": "mode",
+                    "value": "layout"
+                  },
+                  {
+                    "name": "layout",
+                    "value": "{EE8A586D-43EC-47EB-A4B8-F92D84CD9FCA}"
+                  },
+                  {
+                    "name": "monitor",
+                    "value": "all"
+                  }
+                ]
+              },
+              {
+                "actionId": "set-state",
+                "integrationId": "app.macro-deck.widget",
+                "label": "이 버튼 켬",
+                "parameters": [
+                  {
+                    "name": "widget",
+                    "value": "$self"
+                  },
+                  {
+                    "name": "state",
+                    "value": "on"
+                  }
+                ]
+              },
+              {
+                "actionId": "set-state",
+                "integrationId": "app.macro-deck.widget",
+                "label": "다른 버튼 끔",
+                "parameters": [
+                  {
+                    "name": "widget",
+                    "value": "@layout-fullscreen"
+                  },
+                  {
+                    "name": "state",
+                    "value": "off"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 14,
+        "label": "위 아래",
+        "labelShadow": true,
+        "labelX": 50,
+        "labelY": 0,
+        "stateMode": true,
+        "states": [
+          {
+            "id": "off",
+            "label": "꺼짐",
+            "appearance": {
+              "border": {
+                "style": "off"
+              },
+              "icon": {
+                "reference": "01a277b4-82d7-7438-ba81-4749c81c1f4b",
+                "type": "icon-pack"
+              },
+              "iconDisplay": {
+                "fit": "cover",
+                "offsetX": 0,
+                "offsetY": 0,
+                "opacity": 100,
+                "zoom": 100
+              },
+              "label": "{{LEFT}}4분활",
+              "iconColor": "#ffffff"
+            }
+          },
+          {
+            "id": "on",
+            "label": "사용 중",
+            "appearance": {
+              "border": {
+                "color": "#22c55e",
+                "style": "static"
+              },
+              "icon": {
+                "reference": "01a277b4-82d7-7438-ba81-4749c81c1f4b",
+                "type": "icon-pack"
+              },
+              "iconDisplay": {
+                "fit": "cover",
+                "offsetX": 0,
+                "offsetY": 0,
+                "opacity": 100,
+                "zoom": 100
+              },
+              "label": "{{LEFT}}✔ 4분활",
+              "iconColor": "#ffffff"
+            }
+          }
+        ],
+        "labelOutlineColor": "#000000",
+        "labelOutlineWidth": 1
+      }
+    },
+    {
+      "key": "layout-fullscreen",
+      "type": "ActionButton",
+      "positionX": 3,
+      "positionY": 3,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "activeStateId": "off",
+        "border": {
+          "style": "off"
+        },
+        "cycleStatesOnPress": false,
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "apply-layout",
+                "integrationId": "com.keystonedigital.powertoys",
+                "label": "레이아웃 적용",
+                "parameters": [
+                  {
+                    "name": "mode",
+                    "value": "layout"
+                  },
+                  {
+                    "name": "layout",
+                    "value": "{28233F1D-7D76-45FE-A661-C4DF744C074B}"
+                  },
+                  {
+                    "name": "monitor",
+                    "value": "all"
+                  }
+                ]
+              },
+              {
+                "actionId": "set-state",
+                "integrationId": "app.macro-deck.widget",
+                "label": "이 버튼 켬",
+                "parameters": [
+                  {
+                    "name": "widget",
+                    "value": "$self"
+                  },
+                  {
+                    "name": "state",
+                    "value": "on"
+                  }
+                ]
+              },
+              {
+                "actionId": "set-state",
+                "integrationId": "app.macro-deck.widget",
+                "label": "다른 버튼 끔",
+                "parameters": [
+                  {
+                    "name": "widget",
+                    "value": "@layout-split"
+                  },
+                  {
+                    "name": "state",
+                    "value": "off"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 14,
+        "label": "전체화면",
+        "labelShadow": true,
+        "labelX": 50,
+        "labelY": 0,
+        "stateMode": true,
+        "states": [
+          {
+            "id": "off",
+            "label": "꺼짐",
+            "appearance": {
+              "border": {
+                "style": "off"
+              },
+              "icon": {
+                "reference": "01a277b4-82d8-7c9e-9973-575776e7c1c9",
+                "type": "icon-pack"
+              },
+              "iconDisplay": {
+                "fit": "contain",
+                "offsetX": 0,
+                "offsetY": 0,
+                "opacity": 100,
+                "zoom": 100
+              },
+              "label": "{{LEFT}}전체화면"
+            }
+          },
+          {
+            "id": "on",
+            "label": "사용 중",
+            "appearance": {
+              "border": {
+                "color": "#22c55e",
+                "style": "static"
+              },
+              "icon": {
+                "reference": "01a277b4-82d8-7c9e-9973-575776e7c1c9",
+                "type": "icon-pack"
+              },
+              "iconDisplay": {
+                "fit": "contain",
+                "offsetX": 0,
+                "offsetY": 0,
+                "opacity": 100,
+                "zoom": 100
+              },
+              "label": "✔ 전체화면"
+            }
+          }
+        ],
+        "labelOutlineColor": "#000000",
+        "labelOutlineWidth": 1,
+        "labelColor": "#ffffff"
+      }
+    },
+    {
+      "key": "upload-graph",
+      "type": "HistoryGraph",
+      "positionX": 5,
+      "positionY": 1,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "accentColor": "#ef4444",
+        "showSubtitle": true,
+        "subtitle": "이번 달 {{ vars.net_month_up }}",
+        "title": "업로드 MB/s",
+        "valueVariable": "net_speed_up_mb"
+      }
+    },
+    {
+      "key": "download-graph",
+      "type": "HistoryGraph",
+      "positionX": 6,
+      "positionY": 1,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "showSubtitle": true,
+        "subtitle": "이번 달 {{ vars.net_month_down }}",
+        "title": "다운로드 MB/s",
+        "valueVariable": "net_speed_down_mb"
+      }
+    },
+    {
+      "key": "mail-inbox",
+      "type": "app.macro-deck.email::inbox",
+      "positionX": 6,
+      "positionY": 3,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "inboxes": [
+          "<IMAP_INSTANCE_ID>"
+        ],
+        "mode": "count",
+        "unreadOnly": false,
+        "maxMessages": 5,
+        "showSender": true,
+        "showSubject": true,
+        "showPreview": false,
+        "showTimestamp": true,
+        "flows": []
+      }
+    },
+    {
+      "key": "mem-top5",
+      "type": "ActionButton",
+      "positionX": 2,
+      "positionY": 1,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "backgroundColor": "#f5f5f5",
+        "border": {
+          "style": "off"
+        },
+        "extraLabels": [
+          {
+            "fontSize": 10,
+            "id": "title",
+            "label": "메모리 TOP5",
+            "labelColor": "#1f2937",
+            "labelShadow": false,
+            "labelX": 50,
+            "labelY": 9,
+            "textAlign": "center"
+          }
+        ],
+        "flows": [],
+        "fontSize": 9,
+        "label": "{{ vars.mem_top5 }}",
+        "labelColor": "#1f2937",
+        "labelShadow": false,
+        "labelX": 12,
+        "labelY": 66,
+        "stateMode": false,
+        "textAlign": "left"
+      }
+    },
+    {
+      "key": "tablet-screenshot",
+      "type": "ActionButton",
+      "positionX": 2,
+      "positionY": 4,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "screenshot",
+                "integrationId": "app.macro-deck.adb",
+                "label": "스크린샷 찍기",
+                "parameters": [
+                  {
+                    "name": "device",
+                    "value": ""
+                  },
+                  {
+                    "name": "folder",
+                    "value": "%USERPROFILE%\\Pictures\\T385L"
+                  },
+                  {
+                    "name": "fileNameVariable",
+                    "value": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 14,
+        "label": "",
+        "labelShadow": true,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "icon": {
+          "reference": "01a273b0-b6b8-7cdd-91db-a54da88588b6",
+          "type": "icon-pack"
+        },
+        "iconDisplay": {
+          "fit": "contain",
+          "offsetX": 0,
+          "offsetY": 0,
+          "opacity": 100,
+          "zoom": 100
+        }
+      }
+    },
+    {
+      "key": "cpu-p-tower",
+      "type": "ActionButton",
+      "positionX": 0,
+      "positionY": 0,
+      "width": 1,
+      "height": 2,
+      "data": {
+        "backgroundColor": "#f5f5f5",
+        "border": {
+          "style": "off"
+        },
+        "extraLabels": [
+          {
+            "fontSize": 12,
+            "id": "fill",
+            "label": "{{ vars.cpu_p_tower }}",
+            "labelColor": "#2196f3",
+            "labelShadow": false,
+            "labelX": 50,
+            "labelY": 47,
+            "textAlign": "center"
+          },
+          {
+            "fontSize": 15,
+            "id": "title",
+            "label": "P 코어",
+            "labelColor": "#1f2937",
+            "labelShadow": false,
+            "labelX": 50,
+            "labelY": 7,
+            "textAlign": "center"
+          },
+          {
+            "fontSize": 14,
+            "id": "val",
+            "label": "{{ vars.cpu_p_avg }}%\n활성 {{ vars.cpu_p_active }}",
+            "labelColor": "#1f2937",
+            "labelShadow": false,
+            "labelX": 50,
+            "labelY": 91,
+            "textAlign": "center"
+          }
+        ],
+        "flows": [],
+        "fontSize": 12,
+        "label": "██████\n██████\n██████\n██████\n██████\n██████\n██████\n██████",
+        "labelColor": "#d1d5db",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 47,
+        "stateMode": false,
+        "textAlign": "center"
+      }
+    },
+    {
+      "key": "cpu-e-tower",
+      "type": "ActionButton",
+      "positionX": 1,
+      "positionY": 0,
+      "width": 1,
+      "height": 2,
+      "data": {
+        "backgroundColor": "#f5f5f5",
+        "border": {
+          "style": "off"
+        },
+        "extraLabels": [
+          {
+            "fontSize": 12,
+            "id": "fill",
+            "label": "{{ vars.cpu_e_tower }}",
+            "labelColor": "#ef4444",
+            "labelShadow": false,
+            "labelX": 50,
+            "labelY": 47,
+            "textAlign": "center"
+          },
+          {
+            "fontSize": 15,
+            "id": "title",
+            "label": "E 코어",
+            "labelColor": "#1f2937",
+            "labelShadow": false,
+            "labelX": 50,
+            "labelY": 7,
+            "textAlign": "center"
+          },
+          {
+            "fontSize": 14,
+            "id": "val",
+            "label": "{{ vars.cpu_e_avg }}%\n활성 {{ vars.cpu_e_active }}",
+            "labelColor": "#1f2937",
+            "labelShadow": false,
+            "labelX": 50,
+            "labelY": 91,
+            "textAlign": "center"
+          }
+        ],
+        "flows": [],
+        "fontSize": 12,
+        "label": "██████\n██████\n██████\n██████\n██████\n██████\n██████\n██████",
+        "labelColor": "#d1d5db",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 47,
+        "stateMode": false,
+        "textAlign": "center"
+      }
+    },
+    {
+      "key": "claude-default",
+      "type": "ActionButton",
+      "positionX": 3,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "명령 실행",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "commandFile",
+                    "value": "switch-claude-profile.ps1"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 13,
+        "label": "Claude\n(Default)",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "backgroundColor": "#2563eb",
+        "labelColor": "#ffffff"
+      }
+    },
+    {
+      "key": "claude-account-3",
+      "type": "ActionButton",
+      "positionX": 4,
+      "positionY": 0,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "명령 실행",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "commandFile",
+                    "value": "switch-claude-profile.ps1"
+                  },
+                  {
+                    "name": "args",
+                    "value": "-Profile 'Account 3'"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 13,
+        "label": "Claude\n(Account 3)",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "backgroundColor": "#16a34a",
+        "labelColor": "#ffffff"
+      }
+    },
+    {
+      "key": "claude-account-2",
+      "type": "ActionButton",
+      "positionX": 3,
+      "positionY": 1,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "명령 실행",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "commandFile",
+                    "value": "switch-claude-profile.ps1"
+                  },
+                  {
+                    "name": "args",
+                    "value": "-Profile 'Account 2'"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 13,
+        "label": "Claude\n(Account 2)",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "backgroundColor": "#ea580c",
+        "labelColor": "#ffffff"
+      }
+    },
+    {
+      "key": "claude-account-4",
+      "type": "ActionButton",
+      "positionX": 4,
+      "positionY": 1,
+      "width": 1,
+      "height": 1,
+      "data": {
+        "border": {
+          "style": "off"
+        },
+        "flows": [
+          {
+            "triggerType": "onShortPress",
+            "children": [
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "클릭음",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "command",
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 5
+                  }
+                ]
+              },
+              {
+                "actionId": "run-command",
+                "integrationId": "app.macro-deck.system",
+                "label": "명령 실행",
+                "parameters": [
+                  {
+                    "name": "shell",
+                    "value": "powershell"
+                  },
+                  {
+                    "name": "commandFile",
+                    "value": "switch-claude-profile.ps1"
+                  },
+                  {
+                    "name": "args",
+                    "value": "-Profile 'Account 4'"
+                  },
+                  {
+                    "name": "showWindow",
+                    "value": false
+                  },
+                  {
+                    "name": "timeout",
+                    "value": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fontSize": 13,
+        "label": "Claude\n(Account 4)",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 50,
+        "stateMode": false,
+        "backgroundColor": "#7c3aed",
+        "labelColor": "#ffffff"
+      }
+    },
+    {
+      "key": "gcal-agenda",
+      "type": "ActionButton",
+      "positionX": 4,
+      "positionY": 2,
+      "width": 2,
+      "height": 3,
+      "data": {
+        "backgroundColor": "#f5f5f5",
+        "border": {
+          "style": "off"
+        },
+        "fontSize": 9,
+        "label": "{{ vars.gcal_agenda }}",
+        "labelColor": "#1f2937",
+        "labelShadow": false,
+        "labelX": 50,
+        "labelY": 0,
+        "stateMode": false,
+        "textAlign": "left",
+        "flows": []
+      }
+    }
+  ]
+}
