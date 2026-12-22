@@ -13,6 +13,12 @@ Macro Deck 에서 각 버튼에 넣는 동작과 설정입니다. `<...>` 로 �
 
 `%LOCALAPPDATA%\MacroDeckTablet\click.wav` 에 원하는 효과음을 두세요. 타임아웃 5초.
 
+파일 없이 쓰려면 Windows 기본 효과음으로 바꿀 수 있습니다(음소거 버튼은 이 방식입니다).
+
+```powershell
+(New-Object Media.SoundPlayer (Join-Path $env:WINDIR 'Media\Windows Navigation Start.wav')).PlaySync()
+```
+
 ## Claude 계정 전환 키
 
 먼저 **Claude Profile Switcher** 로 계정을 추가해 두세요(README 의 "필수 프로그램" 참고). 그다음 `scripts/claude-switch.ps1` 을 `%LOCALAPPDATA%\MacroDeckTablet\` 에 복사한 뒤, 키마다 "명령 실행"(PowerShell, 타임아웃 60초, 창 숨김)에 아래를 넣습니다.
