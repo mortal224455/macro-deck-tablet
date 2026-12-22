@@ -12,7 +12,7 @@ Windows 11 + 삼성 태블릿(SM-T385L, Android 9) + ADB 환경에서 만들어 
 |---|---|---|
 | 구글 캘린더 5일치 일정 버튼 | 구글 캘린더 비공개 iCal 주소를 15분마다 읽어 큰 글자 목록으로 표시. 반복/종일/시간대 처리 | `scripts/gcal/*` |
 | Claude 계정 전환 버튼 | 계정(프로필)별 버튼. 실행 중이면 종료(토글), 아니면 다른 Claude 를 끄고 해당 계정을 실행해 앞으로 가져옴 | `scripts/claude-switch/*` |
-| 태블릿 밝기·켜짐 관리 | 밝기 ± 버튼, 배터리에 따른 밝기, PC 사용 중이면 깨우고 오래 안 쓰면 끄기, 충전 해제 시 끄기 | `scripts/tablet/*` |
+| 태블릿 밝기·켜짐 관리 | 밝기 ± 버튼, 배터리에 따른 밝기, PC 사용 중이면 깨우고 오래 안 쓰면 끄기, 전원이 빠지면 끄기, PC 시작 시 ADB 연결을 기다려 켜기 | `scripts/tablet/*` |
 | 시스템 모니터 | CPU P/E 코어 타워, RAM, SSD 읽기/쓰기, 메모리 TOP5, 속도 그래프, 이번 달 인터넷 사용량 | `scripts/system/*` |
 | 썬더버드(포터블) 버튼 | 짧게 누르면 실행, 길게 누르면 종료 | `scripts/thunderbird/*` |
 | 창 배치 / 항상 위 / 볼륨 / 음소거 / 날씨 / 메일 수 | PowerToys, 시스템 연동 위젯 | `macro-deck/widgets-*.json` |
@@ -24,7 +24,7 @@ install.ps1                 새 PC 설치 도우미 (스크립트 복사, ADB �
 scripts/
   gcal/                     gcal_agenda.ps1 (일정 수집), setup_gcal.ps1 (주소 입력)
   claude-switch/            switch-claude-profile.ps1
-  tablet/                   set-tablet-brightness.ps1, detect-pc-usage.ps1
+  tablet/                   set-tablet-brightness.ps1, detect-pc-usage.ps1, wake-tablet.ps1
   system/                   mem-top5.ps1, net-month-usage.ps1
   thunderbird/              kill-tb.ps1, TB_KILL.BAT
 macro-deck/

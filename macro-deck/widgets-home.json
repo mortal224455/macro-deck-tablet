@@ -64,7 +64,7 @@
                   },
                   {
                     "name": "command",
-                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:LOCALAPPDATA 'MacroDeckTablet\\click.wav')).PlaySync()"
+                    "value": "(New-Object Media.SoundPlayer (Join-Path $env:WINDIR 'Media\\Windows Navigation Start.wav')).PlaySync()"
                   },
                   {
                     "name": "showWindow",

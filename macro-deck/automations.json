@@ -382,12 +382,29 @@
           },
           "children": [
             {
-              "actionId": "wake",
-              "integrationId": "app.macro-deck.adb",
+              "actionId": "run-command",
+              "integrationId": "app.macro-deck.system",
+              "label": "태블릿 연결 대기 후 켜기",
               "parameters": [
                 {
-                  "name": "device",
-                  "value": "<ADB_SERIAL>"
+                  "name": "shell",
+                  "value": "powershell"
+                },
+                {
+                  "name": "commandFile",
+                  "value": "wake-tablet.ps1"
+                },
+                {
+                  "name": "args",
+                  "value": "-Serial <ADB_SERIAL>"
+                },
+                {
+                  "name": "showWindow",
+                  "value": false
+                },
+                {
+                  "name": "timeout",
+                  "value": 120
                 }
               ]
             }
@@ -416,14 +433,23 @@
     },
     {
       "name": "태블릿끄기",
-      "description": "충전이 끊기면 태블릿 화면 끄기",
+      "description": "태블릿 전원이 빠지면 화면 끄기 (PC 사용 감지가 unplugged 를 출력할 때)",
       "enabled": true,
       "flows": [
         {
           "event": {
-            "providerId": "com.pyflat.device-battery-info",
-            "eventId": "charging-stopped",
-            "parameters": []
+            "providerId": "macro-deck",
+            "eventId": "variable-changed",
+            "parameters": [
+              {
+                "name": "variable",
+                "value": "pc_tablet_cmd"
+              },
+              {
+                "name": "value",
+                "value": "unplugged"
+              }
+            ]
           },
           "children": [
             {
