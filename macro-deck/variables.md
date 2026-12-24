@@ -7,6 +7,7 @@ Macro Deck 에서 **직접 만들어 두어야** 하는 변수입니다 (자동�
 |---|---|---|---|
 | `gcal_agenda` | text | 자동화 "구글 캘린더 일정 갱신 (15분마다)" | 위젯 `gcal-agenda` |
 | `mem_top5` | text | 자동화 "메모리 사용 TOP5 (15초마다)" | 위젯 `mem-top5` |
+| `pc_uptime` | text | 자동화 "PC 가동시간 (1분마다)" | 위젯 "PC 가동시간" |
 | `net_speed_down_mb` / `net_speed_up_mb` | numeric | 자동화 "다운로드/업로드 속도 MB 변환" | 위젯 `download-graph` / `upload-graph` |
 | `net_month_down` / `net_month_up` | text | 자동화 "이번 달 인터넷 사용량" | 위의 그래프 부제목 |
 | `tablet_brightness` | numeric | 자동화 "배터리에 따른 태블릿 밝기", 밝기 ± 버튼 | 태블릿 폴더 버튼, `set-tablet-brightness.ps1` |
