@@ -191,6 +191,58 @@
       ]
     },
     {
+      "name": "PC 가동시간 (1분마다)",
+      "description": "마지막 전원 켠 시각 기준 가동시간을 변수 pc_uptime 에 갱신",
+      "enabled": true,
+      "flows": [
+        {
+          "event": {
+            "providerId": "time",
+            "eventId": "interval",
+            "parameters": [
+              {
+                "name": "every",
+                "value": 1
+              },
+              {
+                "name": "unit",
+                "value": "minutes"
+              }
+            ]
+          },
+          "children": [
+            {
+              "actionId": "run-command",
+              "integrationId": "app.macro-deck.system",
+              "label": "명령 실행",
+              "parameters": [
+                {
+                  "name": "shell",
+                  "value": "powershell"
+                },
+                {
+                  "name": "commandFile",
+                  "value": "pc-uptime.ps1"
+                },
+                {
+                  "name": "showWindow",
+                  "value": false
+                },
+                {
+                  "name": "outputVariable",
+                  "value": "pc_uptime"
+                },
+                {
+                  "name": "timeout",
+                  "value": 20
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "이번 달 인터넷 사용량",
       "description": "",
       "enabled": true,
@@ -279,7 +331,7 @@
     },
     {
       "name": "배터리에 따른 태블릿 밝기",
-      "description": "50%이상 50 / 30~50 45 / 15~30 30 / 15미만 15",
+      "description": "90%이상 50 / 80~90 40 / 30~80 30 / 30미만 10",
       "enabled": true,
       "flows": [
         {
@@ -308,7 +360,7 @@
                 },
                 {
                   "name": "value",
-                  "value": "{% if vars.adb_device_battery_level >= 50 %}50{% elsif vars.adb_device_battery_level >= 30 %}45{% elsif vars.adb_device_battery_level >= 15 %}30{% else %}15{% endif %}"
+                  "value": "{% if vars.adb_device_battery_level >= 90 %}50{% elsif vars.adb_device_battery_level >= 80 %}40{% elsif vars.adb_device_battery_level >= 30 %}30{% else %}10{% endif %}"
                 }
               ]
             },

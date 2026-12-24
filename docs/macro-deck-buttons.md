@@ -60,7 +60,7 @@ Macro Deck 에서 각 버튼에 넣는 동작과 설정입니다. `<...>` 로 �
 |---|---|
 | 밝기 − | `tablet_brightness` 에 `-5` 더하기 |
 | 밝기 + | `tablet_brightness` 에 `5` 더하기 |
-| 태블릿 밝기 (가운데) | `tablet_brightness` 를 `50` 으로 설정, 라벨 `태블릿 밝기\n{{ vars.tablet_brightness }}%` |
+| 태블릿 밝기 (가운데) | `tablet_brightness` 를 `40` 으로 설정, 라벨 `태블릿 밝기\n{{ vars.tablet_brightness }}%` |
 
 변수 동작 다음에 "명령 실행"(PowerShell, 타임아웃 15초)을 넣습니다.
 
